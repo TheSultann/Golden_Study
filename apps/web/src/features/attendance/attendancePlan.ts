@@ -1,4 +1,16 @@
-import type { AttendanceRow } from '@golden-study/contracts'
+import type { AttendanceRow, TopicScoreMode } from '@golden-study/contracts'
+
+export function isCefrCourseTitle(courseTitle: string): boolean {
+  return /cefr/i.test(courseTitle)
+}
+
+export function getTopicScoreLabel(mode?: TopicScoreMode | null): string {
+  return mode === 'READING' ? 'Reading %' : 'Dars %'
+}
+
+export function getTopicScoreAriaSuffix(mode?: TopicScoreMode | null): string {
+  return mode === 'READING' ? 'reading bahosi' : 'dars bahosi'
+}
 
 export function parseLessonPlan(raw: string): { topic: string; homeworkText: string } {
   if (!raw) return { topic: '', homeworkText: '' }

@@ -91,6 +91,7 @@ export class GroupService {
           const row = await transaction.group.create({
             data: {
               ...input,
+              topicScoreMode: input.topicScoreMode ?? 'TOPIC',
               roomId: input.roomId ?? null,
               telegramChatId: input.telegramChatId ?? null,
               telegramChatTitle: input.telegramChatTitle ?? null,
@@ -153,6 +154,7 @@ export class GroupService {
             where: { id },
             data: {
               ...(input.name === undefined ? {} : { name: input.name }),
+              ...(input.topicScoreMode === undefined ? {} : { topicScoreMode: input.topicScoreMode }),
               ...(input.telegramChatId === undefined ? {} : { telegramChatId: input.telegramChatId }),
               ...(input.telegramChatTitle === undefined ? {} : { telegramChatTitle: input.telegramChatTitle }),
               courseId: merged.courseId,
@@ -383,6 +385,7 @@ function toApi(
     startDate: formatDate(row.startDate),
     endDate: formatDate(row.endDate ?? row.startDate),
     status: row.status,
+    topicScoreMode: row.topicScoreMode,
     studentsCount: row._count.students,
     telegramChatId: row.telegramChatId ?? null,
     telegramChatTitle: row.telegramChatTitle ?? null,

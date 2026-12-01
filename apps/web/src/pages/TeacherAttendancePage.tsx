@@ -12,6 +12,8 @@ import { LessonBroadcastModal } from '../features/attendance/LessonBroadcastModa
 import {
   calculateAttendanceAverage,
   formatLessonPlan,
+  getTopicScoreAriaSuffix,
+  getTopicScoreLabel,
   normalizeAttendanceRow,
   parseLessonPlan,
   parseScoreInput,
@@ -79,6 +81,9 @@ export function TeacherAttendancePage() {
   const save = useSaveTeacherAttendance();
   const broadcastMutation = useBroadcastTeacherAttendance();
   const selectedGroup = groups.find((g) => g.id === groupId);
+  const topicScoreMode = query.data?.topicScoreMode ?? selectedGroup?.topicScoreMode ?? 'TOPIC';
+  const topicScoreLabel = getTopicScoreLabel(topicScoreMode);
+  const topicScoreAriaSuffix = getTopicScoreAriaSuffix(topicScoreMode);
 
   useEffect(() => {
     if (groups.length === 0) return;
@@ -323,7 +328,7 @@ export function TeacherAttendancePage() {
                   <th>O‘quvchi</th>
                   <th>Holat</th>
                   <th>Vazifa %</th>
-                  <th>Dars %</th>
+                  <th>{topicScoreLabel}</th>
                   <th>Lug'at / Test %</th>
                   <th>Baho</th>
                   <th>Izoh</th>
@@ -387,8 +392,8 @@ export function TeacherAttendancePage() {
                           <span className="attendance-rating-unit">%</span>
                         </div>
                       </td>
-                      <td className="attendance-card-meta attendance-card-rating attendance-card-dars" data-label="Dars %">
-                        <span className="attendance-mobile-label">Dars %</span>
+                      <td className="attendance-card-meta attendance-card-rating attendance-card-dars" data-label={topicScoreLabel}>
+                        <span className="attendance-mobile-label">{topicScoreLabel}</span>
                         <div className="attendance-rating-control">
                           <input
                             type="number"
@@ -402,8 +407,8 @@ export function TeacherAttendancePage() {
                               updateScore(row.studentId, 'topicScore', parseScoreInput(e.target.value));
                             }}
                             placeholder="—"
-                            aria-label={`${row.studentName} dars bahosi`}
-                            title="Dars %"
+                            aria-label={`${row.studentName} ${topicScoreAriaSuffix}`}
+                            title={topicScoreLabel}
                           />
                           <span className="attendance-rating-unit">%</span>
                         </div>

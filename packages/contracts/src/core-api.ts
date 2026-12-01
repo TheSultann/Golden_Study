@@ -160,6 +160,8 @@ export const teacherApiSchema = z.object({
 export const weekdaySchema = z.enum([
   'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN',
 ])
+export const topicScoreModeSchema = z.enum(['TOPIC', 'READING'])
+export type TopicScoreMode = z.infer<typeof topicScoreModeSchema>
 const dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 export const groupCreateInputSchema = z.object({
@@ -174,6 +176,7 @@ export const groupCreateInputSchema = z.object({
   lessonStartMinutes: z.number().int().min(0).max(1439),
   lessonDurationMinutes: lessonDurationMinutesSchema.default(90),
   startDate: dateOnlySchema,
+  topicScoreMode: topicScoreModeSchema.default('TOPIC'),
   telegramChatId: z.string().nullable().optional(),
   telegramChatTitle: z.string().nullable().optional(),
 }).strict().refine(
@@ -193,6 +196,7 @@ export const groupUpdateInputSchema = z.object({
   lessonStartMinutes: z.number().int().min(0).max(1439).optional(),
   lessonDurationMinutes: lessonDurationMinutesSchema.optional(),
   startDate: dateOnlySchema.optional(),
+  topicScoreMode: topicScoreModeSchema.optional(),
   telegramChatId: z.string().nullable().optional(),
   telegramChatTitle: z.string().nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, {
@@ -226,6 +230,7 @@ export const groupApiSchema = z.object({
   startDate: dateOnlySchema,
   endDate: dateOnlySchema,
   status: z.enum(['ACTIVE', 'COMPLETED', 'ARCHIVED']),
+  topicScoreMode: topicScoreModeSchema.default('TOPIC'),
   studentsCount: z.number().int().nonnegative(),
   telegramChatId: z.string().nullable(),
   telegramChatTitle: z.string().nullable(),

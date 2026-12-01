@@ -60,10 +60,18 @@ export function computeSmartAverage(...scores: (number | null | undefined)[]): n
   return Math.round(valid.reduce((a, b) => a + b, 0) / valid.length);
 }
 
-export function formatScoresBreakdown(hw: number | null | undefined, topic: number | null | undefined, dict: number | null | undefined): string {
+export function formatScoresBreakdown(
+  hw: number | null | undefined,
+  topic: number | null | undefined,
+  dict: number | null | undefined,
+  topicScoreMode?: 'TOPIC' | 'READING' | string | null,
+): string {
   const parts: string[] = [];
   if (typeof hw === 'number') parts.push(`Uyga vazifa: ${hw}%`);
-  if (typeof topic === 'number') parts.push(`Mavzu: ${topic}%`);
+  if (typeof topic === 'number') {
+    const topicLabel = topicScoreMode === 'READING' ? 'Reading' : 'Mavzu';
+    parts.push(`${topicLabel}: ${topic}%`);
+  }
   if (typeof dict === 'number') parts.push(`Lug‘at: ${dict}%`);
   return parts.length > 0 ? `(${parts.join(', ')})` : '';
 }
@@ -648,6 +656,7 @@ bot.hears('📊 Davomat', async (ctx) => {
   const studentId = link.studentId;
   const attendanceList = await prisma.attendance.findMany({
     where: { studentId, isReversed: false },
+    include: { group: { select: { topicScoreMode: true } } },
     orderBy: { date: 'desc' },
     take: 10,
   });
@@ -698,7 +707,7 @@ bot.hears('📊 Davomat', async (ctx) => {
         if (a.status === 'CAME') {
           const rating = a.rating ?? computeSmartAverage(a.homeworkScore, a.topicScore, a.dictionaryScore);
           const ratingStr = typeof rating === 'number' ? `Baho: ${rating}%` : 'Baholanmagan';
-          const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore);
+          const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore, a.group?.topicScoreMode);
           return {
             type: 'paragraph' as const,
             text: `✅ ${formatDateUz(a.date)} — ${ratingStr}${breakdown ? ` ${breakdown}` : ''}`,
@@ -722,7 +731,7 @@ bot.hears('📊 Davomat', async (ctx) => {
       if (a.status === 'CAME') {
         const rating = a.rating ?? computeSmartAverage(a.homeworkScore, a.topicScore, a.dictionaryScore);
         const ratingStr = typeof rating === 'number' ? `<b>${rating}%</b>` : 'Baholanmagan';
-        const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore);
+        const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore, a.group?.topicScoreMode);
         fallbackHtml += `✅ <b>${formatDateUz(a.date)}</b> — ${ratingStr}${breakdown ? ` ${escapeHtml(breakdown)}` : ''}\n`;
       } else {
         fallbackHtml += `${a.status === 'EXCUSED' ? '🟡' : '❌'} <b>${formatDateUz(a.date)}</b> — ${a.status === 'EXCUSED' ? 'Sababli' : 'Sababsiz'}\n`;
@@ -864,6 +873,7 @@ bot.hears('📝 Uy vazifalari', async (ctx) => {
 
   const attendanceList = await prisma.attendance.findMany({
     where: { studentId: link.studentId, isReversed: false },
+    include: { group: { select: { topicScoreMode: true } } },
     orderBy: { date: 'desc' },
     take: 7,
   });
@@ -906,7 +916,7 @@ bot.hears('📝 Uy vazifalari', async (ctx) => {
       items: attendanceList.map((a) => {
         if (a.status === 'CAME') {
           const rating = a.rating ?? computeSmartAverage(a.homeworkScore, a.topicScore, a.dictionaryScore) ?? 0;
-          const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore);
+          const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore, a.group?.topicScoreMode);
           return {
             has_checkbox: true,
             is_checked: (a.homeworkScore ?? 0) > 0,
@@ -971,7 +981,7 @@ bot.hears('📝 Uy vazifalari', async (ctx) => {
     attendanceList.forEach((a) => {
       if (a.status === 'CAME') {
         const rating = a.rating ?? computeSmartAverage(a.homeworkScore, a.topicScore, a.dictionaryScore) ?? 0;
-        const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore);
+        const breakdown = formatScoresBreakdown(a.homeworkScore, a.topicScore, a.dictionaryScore, a.group?.topicScoreMode);
         fallbackHtml += `✅ <b>${formatDateUz(a.date)}</b> — <b>Baho: ${rating}%</b> ${breakdown ? `${escapeHtml(breakdown)}` : ''}\n`;
       } else if (a.status === 'EXCUSED') {
         fallbackHtml += `🟡 <b>${formatDateUz(a.date)}</b> — Sababli\n`;

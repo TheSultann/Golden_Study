@@ -6,6 +6,7 @@ import {
   type AttendanceSession,
   type MonthlyAttendanceData,
   monthlyAttendanceDataSchema,
+  topicScoreModeSchema,
 } from '@golden-study/contracts'
 import { z } from 'zod'
 
@@ -41,6 +42,7 @@ const apiRowSchema = z.object({
 const apiSessionSchema = z.object({
   groupId: z.string(),
   groupName: z.string(),
+  topicScoreMode: topicScoreModeSchema.optional(),
   date: z.string(),
   homeworkText: z.string().optional().default(''),
   rows: z.array(apiRowSchema),
@@ -123,6 +125,7 @@ export class ApiAttendanceRepository implements AttendanceRepository {
     return {
       groupId: session.groupId,
       groupName: session.groupName,
+      topicScoreMode: session.topicScoreMode,
       date: session.date,
       homeworkText: session.homeworkText || '',
       rows: session.rows.map((row): AttendanceRow => {
@@ -255,6 +258,7 @@ export class ApiAttendanceRepository implements AttendanceRepository {
     return {
       groupId: savedSession.groupId,
       groupName: savedSession.groupName,
+      topicScoreMode: savedSession.topicScoreMode,
       date: savedSession.date,
       homeworkText: savedSession.homeworkText || '',
       rows: savedSession.rows.map((row): AttendanceRow => {

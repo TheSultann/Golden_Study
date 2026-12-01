@@ -53,6 +53,25 @@ describe('telegram-messages', () => {
       expect(message).toContain('💬 <b>O‘qituvchi izohi:</b> <i>Juda yaxshi natija!</i>');
     });
 
+    it('renders Reading label instead of Darsdagi faollik when topicScoreMode is READING', () => {
+      const message = buildNotificationMessage('lesson_broadcast', {
+        studentName: 'Studentov Student',
+        groupName: 'New CEFR afternoon',
+        topicScoreMode: 'READING',
+        date: '20.09.2026',
+        status: 'CAME',
+        rating: 85,
+        homeworkScore: 80,
+        topicScore: 90,
+        dictionaryScore: 85,
+      });
+
+      expect(message).toContain('Uy vazifasi: <b>80%</b>');
+      expect(message).toContain('Reading: <b>90%</b>');
+      expect(message).not.toContain('Darsdagi faollik');
+      expect(message).toContain('Lug‘at / Test: <b>85%</b>');
+    });
+
     it('handles rating of 0% without hiding score or breakdown', () => {
       const message = buildNotificationMessage('lesson_broadcast', {
         studentName: 'Aliyev Vali',

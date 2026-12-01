@@ -193,6 +193,7 @@ function toFrontendGroup(apiGroup: GroupApi): Group {
     activeStudents: apiGroup.studentsCount,
     graduateStudents: 0,
     active: apiGroup.status === 'ACTIVE',
+    topicScoreMode: apiGroup.topicScoreMode ?? 'TOPIC',
     telegramChatId: apiGroup.telegramChatId ?? null,
     telegramChatTitle: apiGroup.telegramChatTitle ?? null,
   }
@@ -223,6 +224,7 @@ export class ApiGroupRepository implements GroupRepository {
       lessonStartMinutes: timeToMinutes(group.time),
       lessonDurationMinutes: 90,
       startDate: group.startDate || new Date().toISOString().slice(0, 10),
+      topicScoreMode: group.topicScoreMode ?? 'TOPIC',
     }
 
     if (isNew) {

@@ -97,6 +97,7 @@ export class AttendanceService {
     return {
       groupId,
       groupName: group.name,
+      topicScoreMode: group.topicScoreMode,
       date,
       homeworkText: groupLesson?.homeworkText ?? '',
       rows: memberships.map(({ student }) => {
@@ -550,6 +551,7 @@ export class AttendanceService {
       return {
         groupId: input.groupId,
         groupName: group.name,
+        topicScoreMode: group.topicScoreMode,
         date: input.date,
         homeworkText: input.homeworkText ?? '',
         rows,
@@ -702,6 +704,7 @@ export class AttendanceService {
           att?.topicScore ?? '',
           att?.dictionaryScore ?? '',
           att?.comment ?? '',
+          group.topicScoreMode,
         ].join(':::');
 
         const studentContentHash = createHash('md5')
@@ -712,6 +715,7 @@ export class AttendanceService {
         const payload: NotificationPayloadData = {
           studentName: `${student.lastName} ${student.firstName}`,
           groupName: group.name,
+          topicScoreMode: group.topicScoreMode,
           date: formattedDate,
           topic: topic || undefined,
           homeworkText: homeworkText || undefined,
@@ -893,7 +897,7 @@ export class AttendanceService {
   ) {
     const group = await client.group.findUnique({
       where: { id: groupId },
-      select: { id: true, name: true, teacherId: true },
+      select: { id: true, name: true, teacherId: true, topicScoreMode: true },
     });
     if (!group) throw new ApiError(404, 'NOT_FOUND', 'Group not found');
     if (user.role === 'TEACHER' && group.teacherId !== user.teacherId) {

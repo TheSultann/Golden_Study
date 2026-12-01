@@ -124,8 +124,35 @@ describe('Groups API', () => {
       endDate: '2027-02-28',
       studentsCount: 0,
       status: 'ACTIVE',
+      topicScoreMode: 'TOPIC',
     });
     groupId = (response.body as { data: { id: string } }).data.id;
+  });
+
+  it('creates and updates group topicScoreMode between TOPIC and READING', async () => {
+    const createRes = await auth(
+      request(createApp()).post('/api/v1/groups'),
+    ).send({
+      name: `${prefix} CEFR Reading`,
+      courseId,
+      teacherId: secondTeacherId,
+      weekdays: ['TUE', 'THU'],
+      lessonStartMinutes: 840,
+      lessonDurationMinutes: 90,
+      startDate: '2026-09-01',
+      topicScoreMode: 'READING',
+    });
+    expect(createRes.status).toBe(201);
+    const created = (createRes.body as { data: { id: string; topicScoreMode: string } }).data;
+    expect(created.topicScoreMode).toBe('READING');
+
+    const patchRes = await auth(
+      request(createApp()).patch(`/api/v1/groups/${created.id}`),
+    ).send({ topicScoreMode: 'TOPIC' });
+    expect(patchRes.status).toBe(200);
+    expect((patchRes.body as { data: { topicScoreMode: string } }).data.topicScoreMode).toBe('TOPIC');
+
+    await prisma.group.delete({ where: { id: created.id } });
   });
 
   it('rejects teacher and room schedule conflicts', async () => {

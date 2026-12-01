@@ -471,6 +471,7 @@ describe('Attendance Lesson Broadcast Integration', () => {
     expect(payload.homeworkScore).toBe(50);
     expect(payload.topicScore).toBe(60);
     expect(payload.dictionaryScore).toBe(90);
+    expect(payload.topicScoreMode).toBe('TOPIC');
   });
 
   it('allows unlinking Telegram chat from group via group endpoint', async () => {

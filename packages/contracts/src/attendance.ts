@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { topicScoreModeSchema } from './core-api.js';
 
 export const attendanceStatusSchema = z.enum(['came', 'excused', 'absent', 'unmarked']);
 
@@ -19,6 +20,7 @@ export const attendanceRowSchema = z.object({
 export const attendanceSessionSchema = z.object({
   groupId: z.string(),
   groupName: z.string(),
+  topicScoreMode: topicScoreModeSchema.optional(),
   date: z.string(),
   topic: z.string().optional(),
   lessonTitle: z.string().optional(),

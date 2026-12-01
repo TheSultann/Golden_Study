@@ -1,6 +1,8 @@
 import {
   attendanceBulkSaveInputSchema,
   attendanceListQuerySchema,
+  groupCreateInputSchema,
+  groupUpdateInputSchema,
   monthlyAttendanceResponseSchema,
   type AuthUser,
 } from '@golden-study/contracts';
@@ -8,6 +10,7 @@ import type { PrismaClient } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AttendanceService } from './attendance.service.js';
+import { TeacherPanelService } from '../teachers/teacher-panel.service.js';
 
 const studentId = '00000000-0000-4000-8000-000000000001';
 const groupId = '00000000-0000-4000-8000-000000000002';
@@ -307,6 +310,83 @@ describe('attendance API contracts', () => {
     expect(studentRow.stats.unmarked).toBe(6);
     expect(studentRow.stats.totalLessons).toBe(7);
     expect(studentRow.stats.percentage).toBe(Math.round((1 / 7) * 100)); // 14%
+  });
+
+  it('validates group topicScoreMode contract and propagates it through AttendanceService and TeacherPanelService', async () => {
+    const validGroup = groupCreateInputSchema.parse({
+      name: 'New CEFR afternoon',
+      courseId: groupId,
+      teacherId: studentId,
+      weekdays: ['MON', 'WED', 'FRI'],
+      lessonStartMinutes: 840,
+      startDate: '2026-09-01',
+    });
+    expect(validGroup.topicScoreMode).toBe('TOPIC');
+
+    const readingGroup = groupCreateInputSchema.parse({
+      name: 'New CEFR afternoon',
+      courseId: groupId,
+      teacherId: studentId,
+      weekdays: ['MON', 'WED', 'FRI'],
+      lessonStartMinutes: 840,
+      startDate: '2026-09-01',
+      topicScoreMode: 'READING',
+    });
+    expect(readingGroup.topicScoreMode).toBe('READING');
+    expect(groupUpdateInputSchema.safeParse({ topicScoreMode: 'READING' }).success).toBe(true);
+    expect(groupUpdateInputSchema.safeParse({ topicScoreMode: 'INVALID' }).success).toBe(false);
+
+    const mockPrisma = {
+      group: {
+        findUnique: vi.fn(async () => ({
+          id: groupId,
+          name: 'New CEFR afternoon',
+          teacherId: 't1',
+          topicScoreMode: 'READING',
+        })),
+        findFirst: vi.fn(async () => ({
+          id: groupId,
+          name: 'New CEFR afternoon',
+          teacherId: 't1',
+          topicScoreMode: 'READING',
+        })),
+        findMany: vi.fn(async () => [
+          {
+            id: groupId,
+            name: 'New CEFR afternoon',
+            topicScoreMode: 'READING',
+            telegramChatId: null,
+            telegramChatTitle: null,
+          },
+        ]),
+      },
+      groupStudent: {
+        findMany: vi.fn(async () => []),
+      },
+      groupLesson: {
+        findUnique: vi.fn(async () => null),
+      },
+      attendance: {
+        findMany: vi.fn(async () => []),
+      },
+      user: {
+        findUnique: vi.fn(async () => null),
+      },
+      teacher: {
+        findFirst: vi.fn(async () => null),
+      },
+    } as unknown as PrismaClient;
+
+    const adminUser: AuthUser = { id: 'u1', role: 'ADMIN', login: 'admin', teacherId: null };
+    const attendanceService = new AttendanceService(mockPrisma);
+    const session = await attendanceService.getSession(groupId, '2026-09-16', adminUser);
+    expect(session.topicScoreMode).toBe('READING');
+
+    const teacherPanel = new TeacherPanelService(mockPrisma);
+    const teacherGroups = await teacherPanel.getAttendanceGroups(adminUser);
+    expect(teacherGroups[0]?.topicScoreMode).toBe('READING');
+    const teacherSession = await teacherPanel.getAttendance(adminUser, groupId, '2026-09-16');
+    expect(teacherSession.topicScoreMode).toBe('READING');
   });
 });
 

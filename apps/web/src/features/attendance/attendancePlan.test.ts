@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   calculateAttendanceAverage,
   formatLessonPlan,
+  getTopicScoreAriaSuffix,
+  getTopicScoreLabel,
+  isCefrCourseTitle,
   normalizeAttendanceRow,
   parseLessonPlan,
   parseScoreInput,
@@ -168,6 +171,25 @@ describe('attendancePlan helpers', () => {
       expect(norm.topicScore).toBe(95)
       expect(norm.dictionaryScore).toBe(95)
       expect(norm.rating).toBe(95)
+    })
+  })
+
+  describe('topicScoreMode helpers', () => {
+    it('detects CEFR and Pre-CEFR course titles', () => {
+      expect(isCefrCourseTitle('Cefr')).toBe(true)
+      expect(isCefrCourseTitle('Pre Cefr')).toBe(true)
+      expect(isCefrCourseTitle('PRE-CEFR B1')).toBe(true)
+      expect(isCefrCourseTitle('Grammar')).toBe(false)
+      expect(isCefrCourseTitle('PRE-IELTS')).toBe(false)
+      expect(isCefrCourseTitle('')).toBe(false)
+    })
+
+    it('returns Reading % or Dars % labels based on topicScoreMode', () => {
+      expect(getTopicScoreLabel('READING')).toBe('Reading %')
+      expect(getTopicScoreLabel('TOPIC')).toBe('Dars %')
+      expect(getTopicScoreLabel(undefined)).toBe('Dars %')
+      expect(getTopicScoreAriaSuffix('READING')).toBe('reading bahosi')
+      expect(getTopicScoreAriaSuffix('TOPIC')).toBe('dars bahosi')
     })
   })
 })

@@ -433,6 +433,7 @@ button { cursor: pointer; }
 @media (max-width: 360px) {
   .group-modal .form-grid { grid-template-columns: 1fr; }
   .group-modal .group-name-field,
+  .group-modal .form-wide,
   .group-modal .weekday-field { grid-column: auto; }
 }
 .custom-combobox{position:relative}.custom-combobox>svg{position:absolute;right:10px;top:12px;pointer-events:none;color:var(--muted)}.custom-combobox input{padding-right:32px}.combobox-options{position:absolute;z-index:80;top:44px;left:0;right:0;max-height:220px;overflow:auto;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:0 14px 35px rgb(11 18 32/18%)}.combobox-options button{display:flex;width:100%;min-height:36px;align-items:center;justify-content:space-between;padding:7px 9px;color:var(--text);background:transparent;border:0;border-radius:6px;text-align:left;font-size:11px}.combobox-options button:hover,.combobox-options button.active{background:var(--surface-soft)}.combobox-options button[aria-selected=true]{color:var(--gold-dark);font-weight:600}.combobox-options p{margin:0;padding:10px;color:var(--muted);font-size:11px;text-align:center}

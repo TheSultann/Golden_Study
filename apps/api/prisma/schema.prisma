@@ -38,6 +38,11 @@ enum GroupStatus {
   ARCHIVED
 }
 
+enum TopicScoreMode {
+  TOPIC
+  READING
+}
+
 enum StudentStatus {
   ACTIVE
   FROZEN
@@ -228,7 +233,8 @@ model Group {
   lessonDurationMinutes Int         @default(90)
   startDate             DateTime    @db.Date
   endDate               DateTime?   @db.Date
-  status                GroupStatus @default(ACTIVE)
+  status                GroupStatus    @default(ACTIVE)
+  topicScoreMode        TopicScoreMode @default(TOPIC)
   telegramChatId        String?
   telegramChatTitle     String?
   createdAt             DateTime    @default(now())

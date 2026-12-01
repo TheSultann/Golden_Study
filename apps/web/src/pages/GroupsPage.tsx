@@ -1,4 +1,4 @@
-import type { Group, Student } from '@golden-study/contracts'
+import type { Group, Student, TopicScoreMode } from '@golden-study/contracts'
 import {
   CalendarCheck,
   CalendarDays,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { isCefrCourseTitle } from '../features/attendance/attendancePlan'
 import { useCourses } from '../features/courses/useCourses'
 import {
   useAddGroupStudent,
@@ -63,6 +64,14 @@ function GroupForm({ group, pending, errorMessage, close, save }: GroupFormProps
 
   const [selectedTeacher, setSelectedTeacher] = useState(group?.teacher ?? '')
   const [selectedCourse, setSelectedCourse] = useState(group?.course ?? '')
+  const [topicScoreMode, setTopicScoreMode] = useState<TopicScoreMode>(
+    () => group?.topicScoreMode ?? (isCefrCourseTitle(group?.course ?? '') ? 'READING' : 'TOPIC'),
+  )
+
+  function handleCourseChange(nextCourse: string) {
+    setSelectedCourse(nextCourse)
+    setTopicScoreMode(isCefrCourseTitle(nextCourse) ? 'READING' : 'TOPIC')
+  }
 
   const [roomRaw, setRoomRaw] = useState(() => {
     if (!group?.room || group.room === 'Xona berilmagan') return ''
@@ -99,6 +108,7 @@ function GroupForm({ group, pending, errorMessage, close, save }: GroupFormProps
       activeStudents: group?.activeStudents ?? 0,
       graduateStudents: group?.graduateStudents ?? 0,
       active: group?.active ?? true,
+      topicScoreMode,
     })
   }
 
@@ -121,7 +131,7 @@ function GroupForm({ group, pending, errorMessage, close, save }: GroupFormProps
         <form onSubmit={submit}>
           <div className="form-grid">
             <label className="group-name-field">Nomi<input name="name" required defaultValue={group?.name} /></label>
-            <label>Kurs<select name="course" required value={selectedCourse} onChange={(event) => setSelectedCourse(event.target.value)} disabled={coursesQuery.isPending || availableCourses.length === 0}>
+            <label>Kurs<select name="course" required value={selectedCourse} onChange={(event) => handleCourseChange(event.target.value)} disabled={coursesQuery.isPending || availableCourses.length === 0}>
               <option value="" disabled>{coursesQuery.isPending ? 'Kurslar yuklanmoqda...' : availableCourses.length ? 'Kursni tanlang' : 'Faol kurslar topilmadi'}</option>
               {availableCourses.map((course) => (
                 <option key={course.id} value={course.title}>{course.title}{course.active ? '' : ' (Faolsiz)'}</option>
@@ -157,6 +167,18 @@ function GroupForm({ group, pending, errorMessage, close, save }: GroupFormProps
             <label>Vaqt<input name="time" type="time" required defaultValue={group?.time ?? '09:00'} /></label>
             <label>Boshlanish<DateInput name="startDate" defaultValue={group?.startDate} required aria-label="Boshlanish" /></label>
             <label>Davomiyligi (oy)<input name="duration" type="number" min="1" required defaultValue="6" /></label>
+            <label className="form-wide">
+              Davomatdagi 2-baho ustuni
+              <select
+                name="topicScoreMode"
+                aria-label="Davomatdagi 2-baho ustuni"
+                value={topicScoreMode}
+                onChange={(event) => setTopicScoreMode(event.target.value as TopicScoreMode)}
+              >
+                <option value="TOPIC">Dars % (standart)</option>
+                <option value="READING">Reading % (CEFR / Pre-CEFR)</option>
+              </select>
+            </label>
             <fieldset className="form-wide weekday-field">
               <legend>Hafta kunlari</legend>
 

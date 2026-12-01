@@ -277,6 +277,7 @@ export class TeacherPanelService {
     return groups.map((g) => ({
       id: g.id,
       name: g.name,
+      topicScoreMode: g.topicScoreMode,
       telegramChatId: g.telegramChatId ?? null,
       telegramChatTitle: g.telegramChatTitle ?? null,
     }));
@@ -288,7 +289,7 @@ export class TeacherPanelService {
     if (teacherId) groupWhere.teacherId = teacherId;
     const group = await this.prisma.group.findFirst({ where: groupWhere });
     if (!group) {
-      return { groupId, groupName: 'Guruh', date, homeworkText: '', rows: [] };
+      return { groupId, groupName: 'Guruh', topicScoreMode: 'TOPIC', date, homeworkText: '', rows: [] };
     }
     const dayStart = new Date(`${date}T00:00:00.000Z`);
     const nextDay = new Date(dayStart);
@@ -317,6 +318,7 @@ export class TeacherPanelService {
     return {
       groupId,
       groupName: group.name,
+      topicScoreMode: group.topicScoreMode,
       date,
       homeworkText: groupLesson?.homeworkText ?? '',
       rows: students.map((s) => {
@@ -444,6 +446,7 @@ export class TeacherPanelService {
     return {
       groupId: session.groupId,
       groupName: group.name,
+      topicScoreMode: group.topicScoreMode,
       date: session.date,
       homeworkText: session.homeworkText ?? '',
       rows: computedRows.map(({ row, rating, homeworkScore, topicScore, dictionaryScore, homeworkDone }) => ({

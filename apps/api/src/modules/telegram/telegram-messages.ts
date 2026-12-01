@@ -1,9 +1,10 @@
-import type { TelegramTriggerType } from '@golden-study/contracts';
+import type { TelegramTriggerType, TopicScoreMode } from '@golden-study/contracts';
 
 export interface NotificationPayloadData {
   [key: string]: unknown;
   studentName?: string | undefined;
   groupName?: string | undefined;
+  topicScoreMode?: TopicScoreMode | string | undefined;
   date?: string | undefined;
   topic?: string | undefined;
   homeworkText?: string | undefined;
@@ -144,7 +145,8 @@ export function buildNotificationMessage(
           breakdownParts.push(`   ▫️ Uy vazifasi: <b>${data.homeworkScore}%</b>`);
         }
         if (typeof data.topicScore === 'number') {
-          breakdownParts.push(`   ▫️ Darsdagi faollik: <b>${data.topicScore}%</b>`);
+          const topicLabel = data.topicScoreMode === 'READING' ? 'Reading' : 'Darsdagi faollik';
+          breakdownParts.push(`   ▫️ ${topicLabel}: <b>${data.topicScore}%</b>`);
         }
         if (typeof data.dictionaryScore === 'number') {
           breakdownParts.push(`   ▫️ Lug‘at / Test: <b>${data.dictionaryScore}%</b>`);
