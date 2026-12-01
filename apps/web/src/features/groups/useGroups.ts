@@ -15,7 +15,14 @@ export function useSaveGroup() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (group: Group) => groupRepository.save(group),
-    onSuccess: async () => client.invalidateQueries({ queryKey: key }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({ queryKey: ['attendance'] }),
+        client.invalidateQueries({ queryKey: ['teacher-attendance'] }),
+        client.invalidateQueries({ queryKey: ['teacher-attendance-groups'] }),
+      ])
+    },
   })
 }
 

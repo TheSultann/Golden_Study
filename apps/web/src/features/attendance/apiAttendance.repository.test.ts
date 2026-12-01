@@ -492,4 +492,26 @@ describe('ApiAttendanceRepository', () => {
       }),
     )
   })
+
+  it('preserves topicScoreMode READING on get and save', async () => {
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse({
+          success: true,
+          data: {
+            ...mockSessionApi,
+            topicScoreMode: 'READING',
+          },
+        }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const repo = new ApiAttendanceRepository()
+    const loaded = await repo.get(mockSessionApi.groupId, mockSessionApi.date)
+    expect(loaded.topicScoreMode).toBe('READING')
+
+    const saved = await repo.save(loaded)
+    expect(saved.topicScoreMode).toBe('READING')
+  })
 })

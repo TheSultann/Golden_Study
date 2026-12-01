@@ -41,6 +41,21 @@ const mockGroups = [
     active: true,
     topicScoreMode: 'READING' as const,
   },
+  {
+    id: 'g-pre-ielts',
+    name: 'PRE-IELTS juft kuni',
+    course: 'Grammar',
+    teacher: 'Azizbek Karimov',
+    room: '103-xona',
+    weekdays: ['Se', 'Pay', 'Sha'],
+    time: '16:00',
+    startDate: '2026-09-01',
+    endDate: '2027-03-01',
+    activeStudents: 1,
+    graduateStudents: 0,
+    active: true,
+    topicScoreMode: 'READING' as const,
+  },
 ]
 
 vi.mock('./features/groups/group.dependencies', () => ({
@@ -166,16 +181,17 @@ function renderRoute(initialRoute: string) {
 describe('Group topicScoreMode (Dars % vs Reading %)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
   })
 
   it('auto-selects READING for CEFR/Pre-CEFR courses in GroupForm and saves topicScoreMode', async () => {
     const user = userEvent.setup()
     renderRoute('/groups')
 
-    await screen.findByText('New CEFR afternoon')
+    await screen.findByText('New CEFR afternoon', {}, { timeout: 5000 })
     await user.click(screen.getByRole('button', { name: 'Guruh qo‘shish' }))
 
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
     const modeSelect = within(dialog).getByLabelText('Davomatdagi 2-baho ustuni')
     expect(modeSelect).toHaveValue('TOPIC')
 
@@ -196,27 +212,59 @@ describe('Group topicScoreMode (Dars % vs Reading %)', () => {
     )
   })
 
-  it('renders Reading % on AttendancePage for READING groups and Dars % for TOPIC groups', async () => {
+  it('allows manual override of topicScoreMode and preserves saved mode when editing existing group', async () => {
+    const user = userEvent.setup()
+    renderRoute('/groups')
+
+    await screen.findByText('PRE-IELTS juft kuni', {}, { timeout: 5000 })
+    await user.click(screen.getByRole('button', { name: 'PRE-IELTS juft kuni guruhini tahrirlash' }))
+
+    const editDialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
+    const editSelect = within(editDialog).getByLabelText('Davomatdagi 2-baho ustuni')
+    expect(editSelect).toHaveValue('READING')
+
+    await user.selectOptions(editSelect, 'TOPIC')
+    expect(editSelect).toHaveValue('TOPIC')
+
+    await user.click(within(editDialog).getByRole('button', { name: 'Saqlash' }))
+    expect(mockSaveGroup).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'g-pre-ielts',
+        course: 'Grammar',
+        topicScoreMode: 'TOPIC',
+      }),
+    )
+  })
+
+  it('renders Reading % on AttendancePage for READING groups', async () => {
     renderRoute('/attendance?group=g-cefr&date=2026-09-16&view=daily')
 
-    expect(await screen.findByRole('columnheader', { name: 'Reading %' })).toBeInTheDocument()
+    expect(await screen.findByRole('columnheader', { name: 'Reading %' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Dars %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev reading bahosi')).toHaveValue(90)
+  })
 
+  it('renders Dars % on AttendancePage for TOPIC groups', async () => {
     renderRoute('/attendance?group=g-grammar&date=2026-09-16&view=daily')
-    expect(await screen.findByRole('columnheader', { name: 'Dars %' })).toBeInTheDocument()
+
+    expect(await screen.findByRole('columnheader', { name: 'Dars %' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Reading %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev dars bahosi')).toHaveValue(90)
   })
 
-  it('renders Reading % on TeacherAttendancePage for READING groups and Dars % for TOPIC groups', async () => {
+  it('renders Reading % on TeacherAttendancePage for READING groups', async () => {
     renderRoute('/teacher/attendance?group=g-cefr&date=2026-09-16')
 
-    expect(await screen.findByRole('columnheader', { name: 'Reading %' })).toBeInTheDocument()
+    expect(await screen.findByRole('columnheader', { name: 'Reading %' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Dars %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev reading bahosi')).toHaveValue(90)
+  })
 
+  it('renders Dars % on TeacherAttendancePage for TOPIC groups', async () => {
     renderRoute('/teacher/attendance?group=g-grammar&date=2026-09-16')
-    expect(await screen.findByRole('columnheader', { name: 'Dars %' })).toBeInTheDocument()
+
+    expect(await screen.findByRole('columnheader', { name: 'Dars %' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Reading %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev dars bahosi')).toHaveValue(90)
   })
 })

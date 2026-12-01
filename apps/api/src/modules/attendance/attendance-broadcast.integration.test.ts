@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../config/prisma.js';
 import { createAccessToken } from '../auth/token.service.js';
+import { buildNotificationMessage, type NotificationPayloadData } from '../telegram/telegram-messages.js';
 
 const adminId = '70000000-0000-4000-8000-000000000222';
 const teacherUserId = '70000000-0000-4000-8000-000000000223';
@@ -466,12 +467,50 @@ describe('Attendance Lesson Broadcast Integration', () => {
       orderBy: { queuedAt: 'desc' },
     });
     expect(latestLog).not.toBeNull();
-    const payload = JSON.parse(latestLog!.payload);
+    const payload = JSON.parse(latestLog!.payload) as NotificationPayloadData;
     expect(payload.rating).toBe(67);
     expect(payload.homeworkScore).toBe(50);
     expect(payload.topicScore).toBe(60);
     expect(payload.dictionaryScore).toBe(90);
     expect(payload.topicScoreMode).toBe('TOPIC');
+  });
+
+  it('propagates topicScoreMode READING into lesson_broadcast payload and rendered Telegram message', async () => {
+    await prisma.group.update({
+      where: { id: groupId },
+      data: { topicScoreMode: 'READING' },
+    });
+
+    const readingBroadcast = await request(createApp())
+      .post(`/api/v1/attendance/group/${groupId}/broadcast`)
+      .set('Authorization', `Bearer ${teacherToken}`)
+      .send({
+        date: '2026-09-21',
+        topic: 'Reading Passage 1',
+        homeworkText: 'Test 1 reading',
+        sendToGroupChat: false,
+        sendToStudents: true,
+      });
+
+    expect(readingBroadcast.status).toBe(200);
+    expect(readingBroadcast.body.data.studentsSentCount).toBe(1);
+
+    const latestLog = await prisma.telegramNotificationLog.findFirst({
+      where: { telegramLinkId: linkId, triggerType: 'LESSON_BROADCAST' },
+      orderBy: { queuedAt: 'desc' },
+    });
+    expect(latestLog).not.toBeNull();
+    const payload = JSON.parse(latestLog!.payload) as NotificationPayloadData;
+    expect(payload.topicScoreMode).toBe('READING');
+
+    const rendered = buildNotificationMessage('lesson_broadcast', payload);
+    expect(rendered).toContain('Reading: <b>60%</b>');
+    expect(rendered).not.toContain('Darsdagi faollik');
+
+    await prisma.group.update({
+      where: { id: groupId },
+      data: { topicScoreMode: 'TOPIC' },
+    });
   });
 
   it('allows unlinking Telegram chat from group via group endpoint', async () => {
