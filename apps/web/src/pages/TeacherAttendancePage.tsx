@@ -257,8 +257,10 @@ export function TeacherAttendancePage() {
         </div>
       </div>
       <div className="attendance-filters">
-        <label>Guruh
+        <div className="attendance-filter-field">
+          <label htmlFor="teacher-attendance-group-select">Guruh</label>
           <Select
+            id="teacher-attendance-group-select"
             aria-label="Guruh"
             value={groupId}
             onChange={(nextId) => requestFilterChange({ groupId: nextId, date })}
@@ -267,7 +269,7 @@ export function TeacherAttendancePage() {
               label: group.name,
             }))}
           />
-        </label>
+        </div>
         <label>Sana
           <DateInput aria-label="Sana" value={date} onChange={(nextDate) => nextDate && requestFilterChange({ groupId, date: nextDate })} />
         </label>

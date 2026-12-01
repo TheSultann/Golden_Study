@@ -253,8 +253,8 @@ function AddStudentToGroupModal({ group, currentStudents, close }: AddStudentToG
 
         <form onSubmit={submit}>
           <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 500 }}>
-              O‘quvchini tanlang
+            <div style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 500 }}>
+              <label htmlFor="add-student-select">O‘quvchini tanlang</label>
               <Select
                 id="add-student-select"
                 aria-label="O‘quvchini tanlang"
@@ -271,7 +271,7 @@ function AddStudentToGroupModal({ group, currentStudents, close }: AddStudentToG
                 disabled={addMutation.isPending || studentsQuery.isPending || availableStudents.length === 0}
                 searchable
               />
-            </label>
+            </div>
 
             {availableStudents.length === 0 && !studentsQuery.isPending ? (
               <small style={{ color: 'var(--muted)', fontSize: 11 }}>

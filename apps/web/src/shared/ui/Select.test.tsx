@@ -130,4 +130,27 @@ describe('Select Component', () => {
     fireEvent.mouseDown(screen.getByTestId('outside'))
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
+
+  it('opens modern listbox when clicking an associated label and keeps native select out of tab order', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <div>
+        <label htmlFor="group-trigger">Guruh</label>
+        <Select
+          id="group-trigger"
+          aria-label="Guruh"
+          value="m1"
+          onChange={vi.fn()}
+          options={sampleOptions}
+        />
+      </div>,
+    )
+
+    const nativeCombobox = screen.getByRole('combobox', { name: 'Guruh' })
+    expect(nativeCombobox).toHaveAttribute('tabindex', '-1')
+
+    await user.click(screen.getByText('Guruh'))
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+  })
 })

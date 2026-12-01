@@ -146,13 +146,20 @@ export function Select({
         minWidth: minWidth ?? undefined,
       }}
     >
-      {/* Accessible native select for form compatibility and test runners */}
+      {/* Accessible hidden native select for form compatibility and automated tests; prevented from receiving accidental browser focus/clicks */}
       <select
-        id={selectId}
+        id={`${selectId}-native`}
         name={name}
         aria-label={ariaLabel}
         value={value}
         disabled={disabled}
+        tabIndex={-1}
+        onMouseDown={(e) => {
+          e.preventDefault()
+          if (!disabled) {
+            setIsOpen((prev) => !prev)
+          }
+        }}
         onChange={(e) => onChange(e.target.value)}
         className="modern-select-native"
         style={{
@@ -163,6 +170,7 @@ export function Select({
           margin: -1,
           overflow: 'hidden',
           clip: 'rect(0, 0, 0, 0)',
+          clipPath: 'inset(50%)',
           whiteSpace: 'nowrap',
           border: 0,
         }}
@@ -176,6 +184,7 @@ export function Select({
 
       {/* Styled Modern Trigger Button */}
       <button
+        id={selectId}
         type="button"
         data-testid="modern-select-trigger"
         aria-expanded={isOpen}

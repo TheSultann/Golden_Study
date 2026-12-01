@@ -371,8 +371,10 @@ export function AttendancePage() {
         </div>
 
         <div className="attendance-filters">
-          <label>Guruh
+          <div className="attendance-filter-field">
+            <label htmlFor="attendance-group-select">Guruh</label>
             <Select
+              id="attendance-group-select"
               aria-label="Guruh"
               value={groupId}
               onChange={(nextId) => requestFilterChange({ groupId: nextId, date })}
@@ -381,7 +383,7 @@ export function AttendancePage() {
                 label: group.name,
               }))}
             />
-          </label>
+          </div>
 
           {viewMode === 'monthly' ? (
             <div className="attendance-month-picker" aria-label="Oyni tanlash">

@@ -275,8 +275,30 @@ button { cursor: pointer; }
   min-width: 200px;
 }
 .attendance-filters label:has(.modern-select-container),
-.attendance-toolbar .attendance-filters label:has(.modern-select-container) {
+.attendance-filters .attendance-filter-field,
+.attendance-toolbar .attendance-filters label:has(.modern-select-container),
+.attendance-toolbar .attendance-filters .attendance-filter-field {
+  display: grid;
+  gap: 6px;
   min-width: 200px;
+}
+.attendance-filters .attendance-filter-field label,
+.attendance-toolbar .attendance-filters .attendance-filter-field label {
+  color: var(--muted);
+  font-size: 11px;
+}
+select.modern-select-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 .modern-select-container span,
 .modern-select-trigger span,
@@ -642,12 +664,14 @@ button { cursor: pointer; }
   .attendance-toolbar { display:grid;gap:10px; }
   .attendance-toolbar .attendance-filters,
   .teacher-attendance-page .attendance-filters { display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;width:100%; }
-  .attendance-toolbar .attendance-filters select,
+  .attendance-toolbar .attendance-filters select:not(.modern-select-native),
   .attendance-toolbar .attendance-filters .modern-select-container,
+  .attendance-toolbar .attendance-filters .attendance-filter-field,
   .attendance-toolbar .attendance-filters label > span,
   .attendance-toolbar .attendance-filters label > span input,
-  .teacher-attendance-page .attendance-filters select,
+  .teacher-attendance-page .attendance-filters select:not(.modern-select-native),
   .teacher-attendance-page .attendance-filters .modern-select-container,
+  .teacher-attendance-page .attendance-filters .attendance-filter-field,
   .teacher-attendance-page .attendance-filters label > span,
   .teacher-attendance-page .attendance-filters label > span input { width:100% !important;min-width:0 !important; }
   .attendance-overview { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%; }
@@ -2632,7 +2656,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-select {
+select:not(.modern-select-native) {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
