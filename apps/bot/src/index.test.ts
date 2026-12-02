@@ -38,8 +38,8 @@ describe('Telegram Bot - Uy vazifalari va Davomat', () => {
 
   it('formats score breakdown omitting unset fields to avoid false 0%', () => {
     expect(formatScoresBreakdown(80, 90, 100)).toBe('(Uyga vazifa: 80%, Mavzu: 90%, Lug‘at: 100%)');
-    expect(formatScoresBreakdown(80, 90, 100, 'READING')).toBe('(Uyga vazifa: 80%, Reading: 90%, Lug‘at: 100%)');
-    expect(formatScoresBreakdown(null, 95, null, 'READING')).toBe('(Reading: 95%)');
+    expect(formatScoresBreakdown(80, 90, 100, 'READING')).toBe('(Uyga vazifa: 80%, Reading / Listening: 90%, Lug‘at: 100%)');
+    expect(formatScoresBreakdown(null, 95, null, 'READING')).toBe('(Reading / Listening: 95%)');
     expect(formatScoresBreakdown(null, 95, null)).toBe('(Mavzu: 95%)');
     expect(formatScoresBreakdown(100, 0, null)).toBe('(Uyga vazifa: 100%, Mavzu: 0%)');
     expect(formatScoresBreakdown(null, null, null)).toBe('');

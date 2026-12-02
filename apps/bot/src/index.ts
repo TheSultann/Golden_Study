@@ -69,7 +69,7 @@ export function formatScoresBreakdown(
   const parts: string[] = [];
   if (typeof hw === 'number') parts.push(`Uyga vazifa: ${hw}%`);
   if (typeof topic === 'number') {
-    const topicLabel = topicScoreMode === 'READING' ? 'Reading' : 'Mavzu';
+    const topicLabel = topicScoreMode === 'READING' ? 'Reading / Listening' : 'Mavzu';
     parts.push(`${topicLabel}: ${topic}%`);
   }
   if (typeof dict === 'number') parts.push(`Lug‘at: ${dict}%`);

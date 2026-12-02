@@ -145,7 +145,7 @@ export function buildNotificationMessage(
           breakdownParts.push(`   ▫️ Uy vazifasi: <b>${data.homeworkScore}%</b>`);
         }
         if (typeof data.topicScore === 'number') {
-          const topicLabel = data.topicScoreMode === 'READING' ? 'Reading' : 'Darsdagi faollik';
+          const topicLabel = data.topicScoreMode === 'READING' ? 'Reading / Listening' : 'Darsdagi faollik';
           breakdownParts.push(`   ▫️ ${topicLabel}: <b>${data.topicScore}%</b>`);
         }
         if (typeof data.dictionaryScore === 'number') {

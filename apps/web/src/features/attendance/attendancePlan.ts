@@ -5,11 +5,11 @@ export function isCefrCourseTitle(courseTitle: string): boolean {
 }
 
 export function getTopicScoreLabel(mode?: TopicScoreMode | null): string {
-  return mode === 'READING' ? 'Reading %' : 'Dars %'
+  return mode === 'READING' ? 'Reading / Listening %' : 'Dars %'
 }
 
 export function getTopicScoreAriaSuffix(mode?: TopicScoreMode | null): string {
-  return mode === 'READING' ? 'reading bahosi' : 'dars bahosi'
+  return mode === 'READING' ? 'reading va listening bahosi' : 'dars bahosi'
 }
 
 export function parseLessonPlan(raw: string): { topic: string; homeworkText: string } {

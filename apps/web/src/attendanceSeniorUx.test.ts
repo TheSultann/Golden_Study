@@ -36,14 +36,14 @@ describe('Senior Pro Davomat UX improvements', () => {
       expect(teacherAttendancePage).toContain('<th>Izoh</th>')
     })
 
-    it('defines column widths summing to 100% in index.css (17%, 22%, 9.5%, 9.5%, 11%, 8%, 23%) and zero horizontal scrollbar', () => {
+    it('defines column widths summing to 100% in index.css (17%, 22%, 9.5%, 12.5%, 11%, 8%, 20%) and zero horizontal scrollbar', () => {
       expect(css).toContain('.attendance-register th:nth-child(1) { width:17%; }')
       expect(css).toContain('.attendance-register th:nth-child(2) { width:22%; }')
       expect(css).toContain('.attendance-register th:nth-child(3) { width:9.5%; }')
-      expect(css).toContain('.attendance-register th:nth-child(4) { width:9.5%; }')
+      expect(css).toContain('.attendance-register th:nth-child(4) { width:12.5%; }')
       expect(css).toContain('.attendance-register th:nth-child(5) { width:11%; }')
       expect(css).toContain('.attendance-register th:nth-child(6) { width:8%;text-align:center; }')
-      expect(css).toContain('.attendance-register th:nth-child(7) { width:23%; }')
+      expect(css).toContain('.attendance-register th:nth-child(7) { width:20%; }')
       expect(css).toContain('.attendance-register .table-scroll { overflow-x:hidden; }')
     })
 

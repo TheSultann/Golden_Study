@@ -176,7 +176,7 @@ function GroupForm({ group, pending, errorMessage, close, save }: GroupFormProps
                 onChange={(event) => setTopicScoreMode(event.target.value as TopicScoreMode)}
               >
                 <option value="TOPIC">Dars % (standart)</option>
-                <option value="READING">Reading % (CEFR / Pre-CEFR)</option>
+                <option value="READING">Reading / Listening % (CEFR / Pre-CEFR)</option>
               </select>
             </label>
             <fieldset className="form-wide weekday-field">

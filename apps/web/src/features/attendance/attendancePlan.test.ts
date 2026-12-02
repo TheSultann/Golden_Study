@@ -184,11 +184,11 @@ describe('attendancePlan helpers', () => {
       expect(isCefrCourseTitle('')).toBe(false)
     })
 
-    it('returns Reading % or Dars % labels based on topicScoreMode', () => {
-      expect(getTopicScoreLabel('READING')).toBe('Reading %')
+    it('returns Reading / Listening % or Dars % labels based on topicScoreMode', () => {
+      expect(getTopicScoreLabel('READING')).toBe('Reading / Listening %')
       expect(getTopicScoreLabel('TOPIC')).toBe('Dars %')
       expect(getTopicScoreLabel(undefined)).toBe('Dars %')
-      expect(getTopicScoreAriaSuffix('READING')).toBe('reading bahosi')
+      expect(getTopicScoreAriaSuffix('READING')).toBe('reading va listening bahosi')
       expect(getTopicScoreAriaSuffix('TOPIC')).toBe('dars bahosi')
     })
   })

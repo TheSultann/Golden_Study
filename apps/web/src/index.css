@@ -606,10 +606,10 @@ select.modern-select-native {
 .attendance-register th:nth-child(1) { width:17%; }
 .attendance-register th:nth-child(2) { width:22%; }
 .attendance-register th:nth-child(3) { width:9.5%; }
-.attendance-register th:nth-child(4) { width:9.5%; }
+.attendance-register th:nth-child(4) { width:12.5%; }
 .attendance-register th:nth-child(5) { width:11%; }
 .attendance-register th:nth-child(6) { width:8%;text-align:center; }
-.attendance-register th:nth-child(7) { width:23%; }
+.attendance-register th:nth-child(7) { width:20%; }
 .attendance-register td strong,
 .attendance-register td small { display:block; }
 .attendance-register td strong { font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }

@@ -236,35 +236,35 @@ describe('Group topicScoreMode (Dars % vs Reading %)', () => {
     )
   })
 
-  it('renders Reading % on AttendancePage for READING groups', async () => {
+  it('renders Reading / Listening % on AttendancePage for READING groups', async () => {
     renderRoute('/attendance?group=g-cefr&date=2026-09-16&view=daily')
 
-    expect(await screen.findByRole('columnheader', { name: 'Reading %' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('columnheader', { name: 'Reading / Listening %' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Dars %' })).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Sardor Abdullayev reading bahosi')).toHaveValue(90)
+    expect(screen.getByLabelText('Sardor Abdullayev reading va listening bahosi')).toHaveValue(90)
   })
 
   it('renders Dars % on AttendancePage for TOPIC groups', async () => {
     renderRoute('/attendance?group=g-grammar&date=2026-09-16&view=daily')
 
     expect(await screen.findByRole('columnheader', { name: 'Dars %' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'Reading %' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Reading / Listening %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev dars bahosi')).toHaveValue(90)
   })
 
-  it('renders Reading % on TeacherAttendancePage for READING groups', async () => {
+  it('renders Reading / Listening % on TeacherAttendancePage for READING groups', async () => {
     renderRoute('/teacher/attendance?group=g-cefr&date=2026-09-16')
 
-    expect(await screen.findByRole('columnheader', { name: 'Reading %' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByRole('columnheader', { name: 'Reading / Listening %' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Dars %' })).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Sardor Abdullayev reading bahosi')).toHaveValue(90)
+    expect(screen.getByLabelText('Sardor Abdullayev reading va listening bahosi')).toHaveValue(90)
   })
 
   it('renders Dars % on TeacherAttendancePage for TOPIC groups', async () => {
     renderRoute('/teacher/attendance?group=g-grammar&date=2026-09-16')
 
     expect(await screen.findByRole('columnheader', { name: 'Dars %' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'Reading %' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Reading / Listening %' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Sardor Abdullayev dars bahosi')).toHaveValue(90)
   })
 })

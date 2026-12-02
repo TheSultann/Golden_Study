@@ -504,7 +504,7 @@ describe('Attendance Lesson Broadcast Integration', () => {
     expect(payload.topicScoreMode).toBe('READING');
 
     const rendered = buildNotificationMessage('lesson_broadcast', payload);
-    expect(rendered).toContain('Reading: <b>60%</b>');
+    expect(rendered).toContain('Reading / Listening: <b>60%</b>');
     expect(rendered).not.toContain('Darsdagi faollik');
 
     await prisma.group.update({
